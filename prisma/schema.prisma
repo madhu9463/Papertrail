@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./papertrail.db"
+}
+
+enum Service {
+  POLICE_CERT
+  APOSTILLE
+  FINGERPRINT
+}
+
+enum Stage {
+  RECEIVED
+  DOCUMENTS_CHECKED
+  SUBMITTED
+  ISSUED
+  DELIVERED
+  ON_HOLD
+}
+
+model Order {
+  reference    String   @id
+  customerName String
+  email        String?
+  service      Service
+  receivedAt   String
+  stage        Stage
+  stageSince   String?
+  neededBy     String?
+  heldFrom     Stage?
+  holdReason   String?
+  version      Int      @default(0)
+  demo         Boolean  @default(false)
+  history      Change[]
+}
+
+model Change {
+  id          Int      @id @default(autoincrement())
+  reference   String
+  order       Order    @relation(fields: [reference], references: [reference], onDelete: Cascade)
+  fromStage   Stage
+  toStage     Stage
+  employee    String
+  changedAt   DateTime @default(now())
+  reason      String?
+
+  @@index([reference, id])
+}
