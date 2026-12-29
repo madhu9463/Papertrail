@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PrismaClient } from '@prisma/client'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -65,7 +65,9 @@ describe('API validation with real SQLite writes', () => {
   it('rolls back the stage if writing the history fails', async () => {
     await db.$executeRawUnsafe('CREATE TRIGGER reject_change BEFORE INSERT ON "Change" BEGIN SELECT RAISE(ABORT, "test"); END')
     try {
+      const logger = vi.spyOn(console, 'error').mockImplementation(() => {})
       const result = await post(update)
+      logger.mockRestore()
       expect(result.status).toBe(500)
       expect(await db.change.count()).toBe(0)
       expect(await db.order.findUnique({ where: { reference: ref } })).toMatchObject({ stage: 'RECEIVED', version: 0 })
