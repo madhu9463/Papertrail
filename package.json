@@ -10,7 +10,8 @@
     "start": "npm run setup && npm run build && node --import tsx server/main.ts",
     "build": "tsc --noEmit && vite build",
     "test": "prisma generate && vitest run",
-    "dev": "node --watch --import tsx server/main.ts --dev"
+    "dev": "node --watch --import tsx server/main.ts --dev",
+    "client": "vite"
   },
   "dependencies": {
     "@prisma/client": "6.19.0",
