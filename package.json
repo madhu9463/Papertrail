@@ -1,0 +1,40 @@
+{
+  "name": "papertrail",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "setup": "prisma generate && prisma migrate deploy && npm run seed",
+    "seed": "tsx server/seed.ts",
+    "start": "npm run setup && npm run build && tsx server/main.ts",
+    "build": "tsc --noEmit && vite build",
+    "test": "prisma generate && vitest run",
+    "dev": "tsx watch server/main.ts --dev"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.0",
+    "express": "5.1.0",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "lucide-react": "0.562.0",
+    "@fontsource-variable/inter": "5.2.8",
+    "@fontsource-variable/manrope": "5.2.8"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.5",
+    "@types/node": "22.19.3",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "@types/supertest": "6.0.3",
+    "@vitejs/plugin-react": "5.1.2",
+    "@tailwindcss/vite": "4.1.18",
+    "tailwindcss": "4.1.18",
+    "prisma": "6.19.0",
+    "supertest": "7.2.2",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.1",
+    "vitest": "4.0.16"
+  }
+}
