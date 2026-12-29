@@ -3,6 +3,12 @@ import { isDate } from './dates'
 
 const key = (s: string) => s.trim().toUpperCase().replace(/[\s-]+/g, '_')
 
+// The source uses DOCS_CHECKED for both current and previous stages.
+function stageCode(value: string) {
+  const code = key(value)
+  return code === 'DOCS_CHECKED' ? 'DOCUMENTS_CHECKED' : code
+}
+
 export function parseOrders(input: unknown): Order[] {
   if (!Array.isArray(input) || !input.length) throw new Error('Expected a non-empty array of orders.')
   const seen = new Set<string>()
@@ -29,9 +35,9 @@ export function parseOrders(input: unknown): Order[] {
     const receivedAt = date('receivedAt', 'receivedOn', 'receivedDate', 'received', 'dateReceived') ?? fail('Missing received date.')
     const serviceKey = key(field('service', 'serviceType') ?? '')
     const service = (Object.keys(services) as Service[]).find(s => s === serviceKey || key(services[s].name) === serviceKey)
-    const stageKey = key(field('stage', 'currentStage') ?? '')
+    const stageKey = stageCode(field('stage', 'currentStage') ?? '')
     const stage = (Object.keys(stageNames) as Stage[]).find(s => s === stageKey)
-    const from = key(field('heldFrom') ?? '')
+    const from = stageCode(field('heldFrom') ?? '')
     const heldFrom = stages.find(s => s === from && s !== 'DELIVERED') ?? null
     const stageSince = date('stageSince')
     if (stageSince && stageSince < receivedAt) console.warn(reference + ': stage date predates receipt; ignoring it.')
