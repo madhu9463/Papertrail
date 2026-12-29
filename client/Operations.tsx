@@ -37,6 +37,8 @@ function Priority({ data, open }: { data: Dashboard; open: (ref: string) => void
   return <>
     <div className="panel">
       <div className="panel-head"><h2>Top 10 orders</h2><span>{data.priority.length} recommended</span></div>
+      <p className="queue-note">Only orders staff can advance are ranked. Delivered orders are complete.
+        {held.length > 0 && ' Review held orders separately below.'}</p>
       {data.priority.length === 0 ? <p className="empty">No orders ready to advance.</p> :
         <ol className="recommendations">{data.priority.map(({ order: o, reasons, score }, i) =>
           <li key={o.reference}><button onClick={() => open(o.reference)}>

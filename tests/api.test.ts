@@ -82,7 +82,7 @@ describe('Customer tracking', () => {
     await post(hold).expect(204)
     const { body } = await api.post('/api/track').send({ reference: ' demo-103 ', email: ' MEERA@example.COM ' }).expect(200)
     expect(Object.keys(body).sort()).toEqual(['dueDate', 'message', 'reference', 'service', 'stage', 'step'])
-    expect(body).toMatchObject({ stage: 'ON_HOLD', step: 1, dueDate: '2027-01-11' })
+    expect(body).toMatchObject({ stage: 'ON_HOLD', step: 1, dueDate: null })
     expect(JSON.stringify(body)).not.toMatch(/Taylor|Confidential/)
   })
   it('does not disclose whether a reference exists on a failed lookup', async () => {

@@ -55,7 +55,7 @@ export interface Detail { order: Row; history: Change[] }
 export interface Tracking {
   reference: string
   service: Service
-  dueDate: string
+  dueDate: string | null
   stage: Stage
   message: string
   step: number | null

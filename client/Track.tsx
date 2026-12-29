@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowRight, PackageSearch, Mail, Hash, Check, Clock, CirclePause } from 'lucide-react'
+import { ArrowRight, PackageSearch, Mail, Hash, Check, Clock } from 'lucide-react'
 import { stages, stageNames, type Tracking } from '../shared/model'
 import { api, date, message } from './api'
 import { ServiceLabel, StageLabel } from './Labels'
@@ -42,9 +42,9 @@ export function Track() {
             <span>{i < result.step! ? <Check size={15}/> : i + 1}</span>{stageNames[s]}
           </li>)}
         </ol>}
-        {result.stage !== 'DELIVERED' && <div className="target">
-          {result.stage === 'ON_HOLD' ? <CirclePause size={17}/> : <Clock size={17}/>}
-          Service target: <strong>{date(result.dueDate)}</strong>
+        {result.dueDate && <div className="target">
+          <Clock size={17}/>
+          Target date: <strong>{date(result.dueDate)}</strong>
         </div>}
       </section>}
     </div>

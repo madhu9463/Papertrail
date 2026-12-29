@@ -12,8 +12,14 @@ const descriptions = {
 
 // Only these explicitly selected fields may leave the customer endpoint.
 export function publicStatus(order: Order): Tracking {
-  const { reference, service, stage, dueDate } = withDeadline(order)
+  const { reference, service, stage, dueDate, status } = withDeadline(order)
+  const delayed = status === 'Late' && stage !== 'ON_HOLD'
+  const showTarget = !delayed && stage !== 'ON_HOLD' && stage !== 'DELIVERED'
   const step: Step | null = stage === 'ON_HOLD' ? order.heldFrom : stage
-  return { reference, service, stage, dueDate, message: descriptions[stage],
+  return {
+    reference, service, stage, dueDate: showTarget ? dueDate : null,
+    message: delayed
+      ? descriptions[stage] + ' This is taking longer than expected. We’re sorry for the delay.'
+      : descriptions[stage],
     step: step ? stages.indexOf(step) + 1 : null }
 }

@@ -106,6 +106,7 @@ footer, .empty, .panel-head span { color: var(--muted); font-size: 13px; }
 footer { padding: 14px 22px; border-top: 1px solid var(--border); }
 .empty { padding: 45px 20px; text-align: center; }
 .panel-head { padding: 20px 24px; }
+.queue-note { padding: 0 24px 18px; color: var(--muted); font-size: 13px; }
 .held, .page-head + .panel { margin-top: 24px; }
 .recommendations button {
   display: grid; grid-template-columns: 36px minmax(150px, 20%) 1fr 80px 18px;
