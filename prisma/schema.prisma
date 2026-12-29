@@ -4,7 +4,7 @@ generator client {
 
 datasource db {
   provider = "sqlite"
-  url      = "file:./papertrail.db"
+  url      = env("PAPERTRAIL_DB")
 }
 
 enum Service {

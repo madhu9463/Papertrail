@@ -5,7 +5,7 @@
   "type": "module",
   "engines": { "node": ">=22.13.0" },
   "scripts": {
-    "setup": "prisma generate && prisma migrate deploy && npm run seed",
+    "setup": "prisma generate && npm run seed",
     "seed": "node --import tsx server/seed.ts",
     "start": "npm run setup && npm run build && node --import tsx server/main.ts",
     "build": "tsc --noEmit && vite build",
