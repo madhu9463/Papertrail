@@ -62,6 +62,19 @@ describe('API validation with real SQLite writes', () => {
     expect(results.map(r => r.status).sort()).toEqual([204, 409])
     expect(await db.change.count()).toBe(1)
   })
+  it('rejects a stale tab even when hold and resume restore the original stage', async () => {
+    const { body: before } = await api.get('/api/orders/' + ref).expect(200)
+    const stale = { ...update, version: before.order.version, employee: 'Second operator' }
+    await post(hold).expect(204)
+    await post({ ...update, action: 'resume', version: stale.version + 1 }).expect(204)
+
+    // The stage looks unchanged to the second operator, but two edits have intervened.
+    await post(stale).expect(409)
+    const { body: after } = await api.get('/api/orders/' + ref).expect(200)
+    expect(after.order).toMatchObject({ stage: before.order.stage, version: stale.version + 2 })
+    expect(after.history.map((entry: { toStage: string }) => entry.toStage)).toEqual(['RECEIVED', 'ON_HOLD'])
+    await post({ ...stale, version: after.order.version }).expect(204)
+  })
   it('rolls back the stage if writing the history fails', async () => {
     await db.$executeRawUnsafe('CREATE TRIGGER reject_change BEFORE INSERT ON "Change" BEGIN SELECT RAISE(ABORT, "test"); END')
     try {
