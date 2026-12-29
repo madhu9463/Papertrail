@@ -14,18 +14,20 @@
 
 ## Practice before the call
 
-Try the following against a fresh database. Use a name you are comfortable recording.
+Use a fresh database and a test name. The two-tab check is a way to explore Prisma if it is new to you. If you have used Prisma before, choose a different tool in the project that you have not used.
 
-1. Open PT-1009. It is late, but it is on hold. Explain why you can restore its previous stage even though the imported reason is missing.
-2. Open PT-1007 in two tabs. In the first, put it on hold with a reason. In the second, click the advance button after entering your name. Expect a conflict. Reload and check that there is only one history entry.
-3. Resume PT-1007. Advance it to Documents checked. Look up PT-1007 and PT-1008 separately with priya.nair@example.com.
-4. In `server/priority.ts`, change the customer-deadline score from 30 to 40. Predict how the two Priya Nair orders will move. Run `npm test` and explain why the expected queue changes. Revert your practice edit afterwards.
+1. Open PT-1007 in two tabs. Enter a name in both. In the first, choose **Put on hold**, enter a reason and confirm. In the second, click **Move to Documents checked**. The server should reject the outdated request. Do not reload yet.
+2. In the first tab, click **Resume order**. The stage is now Received again. In the second tab, try to advance it again. Expect another conflict. The two history entries should be the hold and the resume, not either failed attempt.
+3. Reload the second tab, reopen PT-1007 and advance it. Check that there are now three entries. Look up PT-1007 and PT-1008 separately with priya.nair@example.com. Only PT-1007 should be at Documents checked.
+4. Follow the version check in [server/orders.ts](server/orders.ts) and the matching test in [tests/api.test.ts](tests/api.test.ts). Explain why the server rejects the second attempt even though the stage looks unchanged.
 
-The assignment asks for your own learning experience. After trying the Prisma exercise, add a short note to the README on what was new, how you learned it, what confused you, what you personally checked and roughly how long you spent. Keep the recorded AI contribution separate from your own work.
+After your own check, replace the last sentence under **Time and learning** in the README with a short note about the tool that was new to you, how you learned it, what confused you, what you checked yourself and roughly how long you spent. Keep the AI verification separate.
+
+For a live code change, try changing the customer-deadline score from 30 to 40 in [server/priority.ts](server/priority.ts). Predict where the two Priya Nair orders will land on the original data, run `npm test` and explain the difference. Undo your practice edit afterwards.
 
 ## Publish the repository
 
-The project contains its Git history. From the extracted `PaperTrail` folder, run `git status` and `git log --oneline`. Review the project and commit your own changes. Create an empty GitHub repository without a generated README. In the commands below replace `YOUR_USERNAME` and `YOUR_REPO` with your account and repository names.
+The project contains its Git history. Open a terminal in the extracted `PaperTrail` folder, including its hidden `.git` folder. Run `git status` and `git log --oneline`. Review the project and commit your own changes. Create an empty GitHub repository without a generated README. In the commands below replace `YOUR_USERNAME` and `YOUR_REPO` with your account and repository names.
 
 ```sh
 git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO.git

@@ -2,7 +2,7 @@
 
 The operations team can see which document orders are late, choose what to work on next, and record each change. Customers can check one order using its reference and email. The app uses TypeScript, React, Express, Prisma and SQLite.
 
-[Watch the 3:53 walkthrough](walkthrough/PaperTrail.mp4) · [Walkthrough guide and submission steps](DEMO.md)
+[Watch the 3:53 walkthrough](walkthrough/PaperTrail.mp4) · [Practice the two-tab check](DEMO.md#practice-before-the-call) · [Submission steps](DEMO.md#publish-the-repository)
 
 ## Run locally
 
@@ -20,7 +20,9 @@ The API tests use temporary SQLite files. Start generates Prisma Client, applies
 
 ## Check the initial data
 
-The root `orders.json` contains all 12 supplied records, PT-1001 through PT-1012. On a fresh database, the dashboard shows **4 late, 4 at risk, 2 on hold and 1 delivered**. These counts overlap: PT-1009 is late and on hold. The priority queue shows nine eligible orders.
+The bundled `orders.json` contains 12 records, PT-1001 through PT-1012. On a fresh database, the dashboard shows **4 late, 4 at risk, 2 on hold and 1 delivered**. These counts overlap: PT-1009 is late and on hold. The priority queue shows nine eligible orders.
+
+The references, customer names and visible email text match the assignment screenshot. The screenshot cuts off the remaining columns, so the service, date and stage values are those in the supplied project file. The [sample tests](tests/sample.test.ts) check the results against that file.
 
 - Choose **Late**, then **On hold** in the stage filter. Only PT-1009 should remain. Its due date is 6 January.
 - Search for **Priya Nair**. PT-1007 and PT-1008 are distinct orders. Both were received on Friday 8 January. The first working day is Monday, so the three-day fingerprinting deadline is Wednesday 13 January.
@@ -38,7 +40,7 @@ The root `orders.json` contains all 12 supplied records, PT-1001 through PT-1012
 
 **Existing holds.** PT-1009 arrived with no reason, so the staff page shows “No reason recorded.” It can resume to Documents checked because that previous stage is known. New holds always require a reason. If the previous stage is unknown, the app blocks resume rather than guessing. The import does not manufacture history.
 
-**Customer privacy.** The lookup requires the reference and email together. The response includes only the reference, service, stage, progress, customer-facing message and an applicable target date. It omits names, emails, staff notes, hold reasons and history. Late orders show a delay message instead of a past target. Paused and delivered orders show no target.
+**Customer privacy.** The lookup requires the reference and email together. The response includes only the reference, service, stage, progress, customer-facing message and an applicable target date. It omits names, emails, staff notes, hold reasons and history. Late orders show a delay message instead of a past target. Paused and delivered orders show no target. These restrictions apply to the tracking endpoint; the local staff routes have no login.
 
 ## Part 2 — Which ten should the team handle first?
 
@@ -48,21 +50,21 @@ The sample has nine eligible orders. PT-1001 ranks first: 50 points for being la
 
 The ranking can pick badly if an overdue submission is waiting on an outside authority while staff could finish a quick delivery. Before adding more rules, I would ask which stages staff can influence, how long each action takes and when a customer deadline should outweigh a service target.
 
-## Prisma: the learning exercise
+## Prisma: why the order version matters
 
-Prisma connects the TypeScript code to SQLite. Start with the `Order` and `Change` models in [the schema](prisma/schema.prisma). Compare them with [the migration](prisma/migrations/20270101_initial/migration.sql), then follow `updateOrder` in [server/orders.ts](server/orders.ts). The migration creates tables; generating Prisma Client creates the typed code that queries those tables. They are different steps.
+Prisma connects TypeScript to SQLite. The [schema](prisma/schema.prisma) describes the relationship between an order and its history. The [migration](prisma/migrations/20270101_initial/migration.sql) creates the tables. Generating Prisma Client creates the typed functions that read and write them.
 
-The subtle part is why the code reads the order and still checks its version when writing. Another tab might have changed it between those steps. The second check prevents a stale update. The nested `history.create` makes the order update and its history entry succeed or fail together. [The API tests](tests/api.test.ts) demonstrate both cases with SQLite.
+The tricky part is that the same stage can hide two changes. An operator opens an order at **Received**, version 0. Another operator puts it on hold and resumes it. It is back at **Received**, but now at version 2. Checking the stage alone would accept the first operator's outdated request.
 
-To try this, open the same order in two tabs. Hold it in the first and attempt to advance it in the second. The second tab should report a conflict. Reopen the order and confirm that only one history entry was saved.
+The server checks the version when [validating the action](server/transitions.ts) and again in the [Prisma update](server/orders.ts). The second check covers a change that happens between the read and the write. The nested `history.create` saves the change and its history together. The [API tests](tests/api.test.ts) cover an outdated tab, simultaneous writes and a failed history insert.
 
 ## AI use and verification
 
-ChatGPT generated the implementation, tests, documentation and captioned walkthrough. The applicant requested a comparison of two implementations, selected this version and supplied the complete JSON. The first version used demo orders and did not recognize `DOCS_CHECKED`. The revised importer handles the supplied stage codes without changing the JSON. Customer tracking now explains a delay instead of displaying an expired target.
+The applicant asked ChatGPT to compare two implementations, check the selected ZIP against the brief and address gaps. ChatGPT generated the code, tests, documentation and captioned walkthrough. The first importer missed `DOCS_CHECKED`. The correction maps that value in both `stage` and `heldFrom`, so PT-1002 displays correctly and PT-1009 can resume to Documents checked.
 
-The AI-assisted verification ran 49 automated tests, checked the production build and exercised the browser workflow. It checked every sample deadline, held and resumed PT-1007, advanced it once, reloaded the page and confirmed that PT-1008 was unchanged. [The sample tests](tests/sample.test.ts) cover the exact resulting queue on a fresh database. The recording used a separate working database; its changes are not included.
+**Checks run by ChatGPT:** All 50 automated tests passed on Node 24, and the TypeScript and Vite production build succeeded. The review independently recalculated all 12 service deadlines and compared them with the API. In Chromium, a second tab received HTTP 409 both during a hold and after resuming PT-1007. After reloading, it advanced the order. The history showed exactly three changes. PT-1008 stayed at Received, and the customer lookup exposed neither the operator name nor the private reason.
 
-The AI-assisted implementation and verification took roughly 45 minutes of elapsed project time, estimated from the commit history. That is not a claim about the applicant's personal study time.
+**Time and learning:** The initial implementation spans about 45 minutes of Git history, before this review. This is elapsed project time, not the applicant's personal time. The [Prisma exercise](DEMO.md#practice-before-the-call) records a way to check the behavior independently. The applicant's own learning, checks and time have not yet been recorded.
 
 ## Limitations and next steps
 
