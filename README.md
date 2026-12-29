@@ -64,7 +64,13 @@ The applicant asked ChatGPT to compare two implementations, check the selected Z
 
 **Checks run by ChatGPT:** All 50 automated tests passed on Node 24, and the TypeScript and Vite production build succeeded. The review independently recalculated all 12 service deadlines and compared them with the API. In Chromium, a second tab received HTTP 409 both during a hold and after resuming PT-1007. After reloading, it advanced the order. The history showed exactly three changes. PT-1008 stayed at Received, and the customer lookup exposed neither the operator name nor the private reason.
 
-**Time and learning:** The initial implementation spans about 45 minutes of Git history, before this review. This is elapsed project time, not the applicant's personal time. The [Prisma exercise](DEMO.md#practice-before-the-call) records a way to check the behavior independently. The applicant's own learning, checks and time have not yet been recorded.
+## Time and learning
+
+I asked ChatGPT to compare two versions of PaperTrail. I wasn't sure whether the selected ZIP covered the whole brief, so I asked for a second review against the assignment. That review separated two questions: does the app work, and is the submission complete? The tests passed, but I still needed to document the learning process and provide a GitHub link. I delegated the code and browser checks described above to ChatGPT.
+
+**Prisma example.** Why check the version twice if the server already read the order? The [two-tab exercise](DEMO.md#practice-before-the-call) makes the problem visible. After a hold and a resume, PT-1007 looked unchanged, but its version had gone from 0 to 2. The first check rejected the old request. The second check, in Prisma's `where` clause, protects the write if another operator saves a change between the read and the update. The [API tests](tests/api.test.ts) also show that if saving the history fails, the stage change rolls back.
+
+**Time.** The initial implementation took about 45 minutes from the first commit to the walkthrough commit. That's an estimate of elapsed project time, not my personal study time. I haven't recorded a separate personal time estimate.
 
 ## Limitations and next steps
 
