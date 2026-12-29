@@ -50,27 +50,27 @@ The sample has nine eligible orders. PT-1001 ranks first: 50 points for being la
 
 The ranking can pick badly if an overdue submission is waiting on an outside authority while staff could finish a quick delivery. Before adding more rules, I would ask which stages staff can influence, how long each action takes and when a customer deadline should outweigh a service target.
 
-## Prisma: why the order version matters
-
-Prisma connects TypeScript to SQLite. The [schema](prisma/schema.prisma) describes the relationship between an order and its history. The [migration](prisma/migrations/20270101_initial/migration.sql) creates the tables. Generating Prisma Client creates the typed functions that read and write them.
-
-The tricky part is that the same stage can hide two changes. An operator opens an order at **Received**, version 0. Another operator puts it on hold and resumes it. It is back at **Received**, but now at version 2. Checking the stage alone would accept the first operator's outdated request.
-
-The server checks the version when [validating the action](server/transitions.ts) and again in the [Prisma update](server/orders.ts). The second check covers a change that happens between the read and the write. The nested `history.create` saves the change and its history together. The [API tests](tests/api.test.ts) cover an outdated tab, simultaneous writes and a failed history insert.
-
 ## AI use and verification
 
-The applicant asked ChatGPT to compare two implementations, check the selected ZIP against the brief and address gaps. ChatGPT generated the code, tests, documentation and captioned walkthrough. The first importer missed `DOCS_CHECKED`. The correction maps that value in both `stage` and `heldFrom`, so PT-1002 displays correctly and PT-1009 can resume to Documents checked.
+I asked ChatGPT to compare two versions of PaperTrail, check the selected ZIP against Globeia’s brief and address the gaps. ChatGPT generated the implementation, tests, documentation and captioned walkthrough. I wanted to check whether the whole submission met the brief, not just whether the app ran.
 
-**Checks run by ChatGPT:** All 50 automated tests passed on Node 24, and the TypeScript and Vite production build succeeded. The review independently recalculated all 12 service deadlines and compared them with the API. In Chromium, a second tab received HTTP 409 both during a hold and after resuming PT-1007. After reloading, it advanced the order. The history showed exactly three changes. PT-1008 stayed at Received, and the customer lookup exposed neither the operator name nor the private reason.
+The first version used demo records and missed the source code `DOCS_CHECKED`. The revised importer maps it in both `stage` and `heldFrom`. That lets staff see the correct stage for PT-1002 and resume PT-1009 at Documents checked.
+
+**Checks run by ChatGPT:** All 50 automated tests passed on Node 24, and the TypeScript and Vite production build succeeded. The review compared all 12 deadlines with an independent working-day calculation and checked that customer tracking hid staff names and hold reasons. The [API tests](tests/api.test.ts) also verified that a failed history insert rolls back the stage change.
 
 ## Time and learning
 
-I asked ChatGPT to compare two versions of PaperTrail. I wasn't sure whether the selected ZIP covered the whole brief, so I asked for a second review against the assignment. That review separated two questions: does the app work, and is the submission complete? The tests passed, but I still needed to document the learning process and provide a GitHub link. I delegated the code and browser checks described above to ChatGPT.
+*AI-drafted learning example. Prisma is the tool chosen for this exercise. The checks below were run by ChatGPT; the example does not assume prior experience or personal hands-on testing.*
 
-**Prisma example.** Why check the version twice if the server already read the order? The [two-tab exercise](DEMO.md#practice-before-the-call) makes the problem visible. After a hold and a resume, PT-1007 looked unchanged, but its version had gone from 0 to 2. The first check rejected the old request. The second check, in Prisma's `where` clause, protects the write if another operator saves a change between the read and the update. The [API tests](tests/api.test.ts) also show that if saving the history fails, the stage change rolls back.
+**What was confusing.** If the server already checked the version of an order, why check it again when saving? And if an order returns to the same stage, why reject a request from a second tab?
 
-**Time.** The initial implementation took about 45 minutes from the first commit to the walkthrough commit. That's an estimate of elapsed project time, not my personal study time. I haven't recorded a separate personal time estimate.
+**How the question was investigated.** ChatGPT traced one order from the [Prisma schema](prisma/schema.prisma) through [action validation](server/transitions.ts) to the [database update](server/orders.ts), then tested both cases against SQLite. The first check compares the browser's version with the order just read. The second puts that version in the database update's `where` clause.
+
+**What the checks showed.** In the [two-tab exercise](DEMO.md#practice-before-the-call), PT-1007 went from Received to On hold and back to Received. Its version went from 0 to 2, so the old tab's request got HTTP 409. Reloading let the tab advance the order. Only the three successful changes appeared in history.
+
+In a separate check on PT-1008, ChatGPT simulated a second operator saving a hold between the first operator’s read and write. The first check had already passed. Prisma rejected the outdated write, and the hold was the only history entry. **The lesson:** the stage tells us where the order is now. The version tells us whether it has changed since we read it.
+
+**Time spent.** The initial implementation spanned about 45 minutes from the first commit to the walkthrough commit. A fresh AI-run check took about 46 seconds, including dependency installation, tests, database setup, the production build and the browser exercise. These are project and verification times, not a personal study-time estimate.
 
 ## Limitations and next steps
 
