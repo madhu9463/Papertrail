@@ -6,11 +6,11 @@
   "engines": { "node": ">=22.13.0" },
   "scripts": {
     "setup": "prisma generate && prisma migrate deploy && npm run seed",
-    "seed": "tsx server/seed.ts",
-    "start": "npm run setup && npm run build && tsx server/main.ts",
+    "seed": "node --import tsx server/seed.ts",
+    "start": "npm run setup && npm run build && node --import tsx server/main.ts",
     "build": "tsc --noEmit && vite build",
     "test": "prisma generate && vitest run",
-    "dev": "tsx watch server/main.ts --dev"
+    "dev": "node --watch --import tsx server/main.ts --dev"
   },
   "dependencies": {
     "@prisma/client": "6.19.0",
