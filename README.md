@@ -60,8 +60,6 @@ The first version used demo records and missed the source code `DOCS_CHECKED`. T
 
 ## Time and learning
 
-### Time and learning
-
 **New tool — Prisma.** I chose Prisma as a new tool for this project to understand how an ORM simplifies database interactions, schema management, migrations and order updates in a TypeScript application.
 
 **How I learned it.** I used AI-assisted explanations and explored the project's database schema, action validation and database update logic to understand how Prisma interacts with SQLite.
