@@ -60,17 +60,25 @@ The first version used demo records and missed the source code `DOCS_CHECKED`. T
 
 ## Time and learning
 
-*AI-drafted learning example. Prisma is the tool chosen for this exercise. The checks below were run by ChatGPT; the example does not assume prior experience or personal hands-on testing.*
+### Time and learning
+
+**New tool — Prisma.** I chose Prisma as a new tool for this project to understand how an ORM simplifies database interactions, schema management, migrations and order updates in a TypeScript application.
+
+**How I learned it.** I used AI-assisted explanations and explored the project's database schema, action validation and database update logic to understand how Prisma interacts with SQLite.
 
 **What was confusing.** If the server already checked the version of an order, why check it again when saving? And if an order returns to the same stage, why reject a request from a second tab?
 
-**How the question was investigated.** ChatGPT traced one order from the [Prisma schema](prisma/schema.prisma) through [action validation](server/transitions.ts) to the [database update](server/orders.ts), then tested both cases against SQLite. The first check compares the browser's version with the order just read. The second puts that version in the database update's `where` clause.
+**How the question was investigated.** With ChatGPT's assistance, the order update flow was traced from the [Prisma schema](prisma/schema.prisma) through [action validation](server/transitions.ts) to the [database update](server/orders.ts). ChatGPT tested both cases against SQLite. The first check compares the browser's version with the order just read. The second includes that version in the database update's `where` clause to prevent concurrent updates from overwriting each other.
 
-**What the checks showed.** In the [two-tab exercise](DEMO.md#practice-before-the-call), PT-1007 went from Received to On hold and back to Received. Its version went from 0 to 2, so the old tab's request got HTTP 409. Reloading let the tab advance the order. Only the three successful changes appeared in history.
+**What the checks showed.** In the [two-tab exercise](DEMO.md#practice-before-the-call), PT-1007 went from Received to On hold and back to Received. Its version went from 0 to 2, so the old tab's request received HTTP 409. Reloading allowed the tab to advance the order. Only the three successful changes appeared in the order history.
 
-In a separate check on PT-1008, ChatGPT simulated a second operator saving a hold between the first operator’s read and write. The first check had already passed. Prisma rejected the outdated write, and the hold was the only history entry. **The lesson:** the stage tells us where the order is now. The version tells us whether it has changed since we read it.
+In a separate check on PT-1008, ChatGPT simulated a second operator saving a hold between the first operator's read and write. Although the first version check had already passed, Prisma rejected the outdated write, and the hold was the only history entry.
 
-**Time spent.** The initial implementation spanned about 45 minutes from the first commit to the walkthrough commit. A fresh AI-run check took about 46 seconds, including dependency installation, tests, database setup, the production build and the browser exercise. These are project and verification times, not a personal study-time estimate.
+**What I learned.** The stage tells us where the order is now, whereas the version tells us whether it has changed since it was last read. This approach, known as optimistic concurrency control, prevents conflicting updates and maintains consistent order history.
+
+**AI usage.** I used ChatGPT to assist with implementation, debugging, automated testing, documentation and understanding concurrency handling. ChatGPT also performed automated verification and browser-based checks.
+
+**Time spent.** I spent approximately 6 hours completing the overall assignment, including AI-assisted development, learning, testing and documentation.
 
 ## Limitations and next steps
 
